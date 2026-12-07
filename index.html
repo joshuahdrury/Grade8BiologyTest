@@ -1,1198 +1,951 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Grade 8 Science Unit 2 Biology - Life Systems: Cells</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
+  <!-- jsPDF library for instant client-side PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
     }
 
-    /* Diagram Container & Pill Overlay Styling */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 36px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 1.7rem;
+      margin: 0 0 16px 0;
+    }
+
+    .student-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .student-info label {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .student-info input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    h2 {
+      color: var(--primary);
+      font-size: 1.25rem;
+      background: var(--primary-light);
+      padding: 10px 14px;
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      margin-top: 32px;
+      margin-bottom: 18px;
+    }
+
+    .question-block {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .question-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .options label {
+      display: block;
+      padding: 7px 12px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .options label:hover {
+      background: #f1f5f9;
+    }
+
+    .options input[type="radio"] {
+      margin-right: 10px;
+      accent-color: var(--accent);
+    }
+
+    /* Part B Matching */
+    .matching-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .matching-grid {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 20px;
+      }
+    }
+
+    .functions-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    .functions-box h3 {
+      margin-top: 0;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .functions-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .functions-box li {
+      margin-bottom: 8px;
+    }
+
+    .matching-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .matching-item select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Part C Diagram */
+    .word-bank {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
     .diagram-wrapper {
       position: relative;
       width: 100%;
-      max-width: 820px;
+      max-width: 760px;
       margin: 0 auto;
-      user-select: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
     }
 
     .diagram-wrapper img {
       width: 100%;
       height: auto;
       display: block;
-      border-radius: 0.75rem;
     }
 
-    /* Active interactive pill dropdowns positioned over the 8 target callout boxes */
-    .cell-pill-select {
+    .diagram-label {
       position: absolute;
-      transform: translateY(-50%);
-      border-radius: 9999px;
-      border: 2px solid #1e3a8a;
-      background-color: #ffffff;
-      color: #0f172a;
+      transform: translate(-50%, -50%);
+      width: 17.5%;
+      height: 6.2%;
+      border-radius: 999px;
+      border: 1.5px solid #334155;
+      background: rgba(255, 255, 255, 0.96);
+      font-size: clamp(0.62rem, 1.15vw, 0.82rem);
       font-weight: 600;
       text-align: center;
-      text-align-last: center;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+      padding: 0 4px;
       cursor: pointer;
-      transition: all 0.15s ease;
-      padding: 0 6px;
-      font-size: clamp(0.6rem, 1.35vw, 0.82rem);
-      line-height: 1.1;
-      z-index: 20;
     }
 
-    .cell-pill-select:hover:not(:disabled) {
-      border-color: #2563eb;
-      background-color: #eff6ff;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
+    .diagram-label:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
     }
 
-    .cell-pill-select:focus {
-      outline: none;
-      ring: 2px;
-      border-color: #2563eb;
+    /* Parts D & E Textareas */
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      resize: vertical;
     }
 
-    /* Muted overlay for the 8 unused callout pills on the diagram */
-    .cell-pill-muted {
-      position: absolute;
-      transform: translateY(-50%);
-      border-radius: 9999px;
-      background-color: rgba(226, 232, 240, 0.88);
-      border: 1.5px dashed #94a3b8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #64748b;
-      font-size: clamp(0.55rem, 1.1vw, 0.72rem);
-      font-weight: 500;
-      pointer-events: none;
-      z-index: 10;
+    textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
     }
 
-    /* Grading feedback states for diagram pills */
-    .pill-correct {
-      border-color: #16a34a !important;
-      background-color: #dcfce7 !important;
-      color: #14532d !important;
+    /* Buttons */
+    .actions {
+      margin-top: 32px;
+      text-align: center;
     }
 
-    .pill-incorrect {
-      border-color: #dc2626 !important;
-      background-color: #fee2e2 !important;
-      color: #7f1d1d !important;
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
     }
 
-    /* Print Stylesheet for clean PDF saving */
-    @media print {
-      body {
-        background-color: #ffffff !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-break-inside-avoid {
-        break-inside: avoid;
-      }
-      header.sticky {
-        position: static !important;
-        box-shadow: none !important;
-      }
-      textarea, select, input {
-        border-color: #94a3b8 !important;
-      }
+    .btn:hover {
+      background: var(--primary);
+    }
+
+    .btn-pdf {
+      background: #0f766e;
+      margin-top: 16px;
+    }
+
+    .btn-pdf:hover {
+      background: #115e59;
+    }
+
+    /* Completion Screen */
+    #completion-panel {
+      display: none;
+      text-align: center;
+      padding: 36px 24px;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+
+    #completion-panel h2 {
+      background: none;
+      border: none;
+      color: #166534;
+      font-size: 1.6rem;
+      margin-top: 0;
+      padding: 0;
+    }
+
+    .score-card {
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 20px;
+      max-width: 440px;
+      margin: 20px auto;
+    }
+
+    .score-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #15803d;
+      margin: 6px 0;
+    }
+
+    .note-text {
+      color: #334155;
+      font-size: 0.95rem;
+      max-width: 540px;
+      margin: 0 auto 18px auto;
     }
   </style>
 </head>
-<body class="min-h-screen pb-16">
+<body>
 
-  <!-- Sticky Top Progress & Header Bar -->
-  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md border-b border-slate-800">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-600 text-white">
-            Unit 2 Assessment
-          </span>
-          <span class="text-xs text-slate-300 font-medium">Total: 39 Marks</span>
-        </div>
-        <h1 class="text-base sm:text-lg font-bold tracking-tight mt-0.5">
-          Grade 8 Science Unit 2 Biology - Life Systems: Cells
-        </h1>
-      </div>
-
-      <!-- Progress Tracker -->
-      <div class="flex items-center gap-3 bg-slate-800/90 px-3.5 py-2 rounded-xl border border-slate-700 no-print">
-        <div class="text-right">
-          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Progress</p>
-          <p id="progress-text" class="text-xs sm:text-sm font-bold text-white">0 / 30 Answered</p>
-        </div>
-        <div class="w-24 sm:w-28 h-2.5 bg-slate-700 rounded-full overflow-hidden">
-          <div id="progress-bar" class="h-full bg-emerald-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
-        </div>
-      </div>
+<div class="container">
+  <header>
+    <h1>Grade 8 Science Unit 2 Biology - Life Systems: Cells</h1>
+    <div class="student-info">
+      <label>Student Name: <input type="text" id="studentName" placeholder="Enter your full name" required></label>
+      <label>Date: <input type="date" id="testDate"></label>
     </div>
   </header>
 
-  <!-- Main Exam Container -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+  <!-- TEST FORM (Hidden immediately upon submission so answers are not visible) -->
+  <form id="testForm">
+    <!-- PART A -->
+    <h2>Part A – Multiple Choice (1 mark each = 10 marks)</h2>
 
-    <!-- Student Information Card -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 print-break-inside-avoid">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Student Information</h2>
-          <p class="text-sm text-slate-500">Complete all five sections below. Review your work carefully before submitting.</p>
-        </div>
-        <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-auto">
-          Parts A–C Auto-Graded (23 pts) • Parts D–E Teacher Graded (16 pts)
-        </span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
-            Student Name <span class="text-red-600">*</span>
-          </label>
-          <input
-            type="text"
-            id="student-name"
-            placeholder="Enter your full name"
-            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none transition"
-          />
-        </div>
-        <div>
-          <label for="exam-date" class="block text-sm font-semibold text-slate-700 mb-1.5">
-            Date
-          </label>
-          <input
-            type="date"
-            id="exam-date"
-            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none transition"
-          />
-        </div>
-      </div>
-    </section>
-
-    <!-- Results Banner (Hidden until submission) -->
-    <section id="results-banner" class="hidden bg-white rounded-2xl shadow-md border-2 border-blue-600 p-6 sm:p-8 space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-2">
-            Exam Submitted & Locked
-          </span>
-          <h2 class="text-2xl font-extrabold text-slate-900">Assessment Results & Submission Report</h2>
-          <p class="text-sm text-slate-600 mt-1">
-            Parts A, B, and C have been automatically graded. Copy your report or save as PDF to send to your teacher.
-          </p>
-        </div>
-
-        <!-- Score Summary Pills -->
-        <div class="flex flex-wrap gap-3">
-          <div class="bg-slate-900 text-white px-4 py-3 rounded-xl text-center min-w-[140px]">
-            <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Auto-Graded Score</p>
-            <p id="auto-score-display" class="text-2xl font-extrabold text-emerald-400 mt-0.5">0 / 23</p>
-            <p id="auto-percent-display" class="text-xs text-slate-300">0%</p>
-          </div>
-          <div class="bg-blue-50 border border-blue-200 text-slate-900 px-4 py-3 rounded-xl text-center min-w-[140px]">
-            <p class="text-xs uppercase tracking-wider text-blue-800 font-semibold">Teacher Review</p>
-            <p class="text-xl font-bold text-blue-950 mt-0.5">Pending / 16</p>
-            <p class="text-xs text-blue-700">Total Exam: 39 Marks</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Breakdown Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
-          <span class="font-semibold text-slate-700">Part A: Multiple Choice</span>
-          <span id="score-part-a" class="font-bold text-slate-900">0 / 10</span>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
-          <span class="font-semibold text-slate-700">Part B: Matching</span>
-          <span id="score-part-b" class="font-bold text-slate-900">0 / 5</span>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
-          <span class="font-semibold text-slate-700">Part C: Diagram Labeling</span>
-          <span id="score-part-c" class="font-bold text-slate-900">0 / 8</span>
-        </div>
-      </div>
-
-      <!-- Export Actions -->
-      <div class="flex flex-wrap items-center gap-3 no-print">
-        <button
-          type="button"
-          id="copy-report-btn"
-          onclick="copyReportToClipboard()"
-          class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span>Copy Results to Clipboard</span>
-        </button>
-
-        <button
-          type="button"
-          onclick="window.print()"
-          class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <polyline points="6 9 6 2 18 2 18 9"></polyline>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-            <rect x="6" y="14" width="12" height="8"></rect>
-          </svg>
-          <span>Print / Save as PDF</span>
-        </button>
-
-        <span id="copy-confirmation" class="hidden text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
-          ✓ Copied to clipboard! Paste into your email or Google Classroom message.
-        </span>
-      </div>
-
-      <!-- Formatted Submission Report Box -->
-      <div>
-        <label for="submission-report-text" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-          Formatted Teacher Submission Report
-        </label>
-        <textarea
-          id="submission-report-text"
-          rows="10"
-          readonly
-          class="w-full rounded-xl border border-slate-300 bg-slate-50 p-4 font-mono text-xs sm:text-sm text-slate-800 focus:outline-none"
-        ></textarea>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         PART A – MULTIPLE CHOICE (10 MARKS)
-    ========================================================== -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Section 1</span>
-          <h2 class="text-xl font-bold text-slate-900">Part A – Multiple Choice</h2>
-        </div>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 self-start sm:self-auto">
-          1 mark each = 10 marks
-        </span>
-      </div>
-
-      <div id="part-a-container" class="space-y-6">
-        <!-- Rendered dynamically by JavaScript -->
-      </div>
-    </section>
-
-    <!-- =========================================================
-         PART B – MATCHING (5 MARKS)
-    ========================================================== -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 print-break-inside-avoid">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Section 2</span>
-          <h2 class="text-xl font-bold text-slate-900">Part B – Matching</h2>
-          <p class="text-sm text-slate-600 mt-0.5">Match each organelle to its correct function using the dropdown menus.</p>
-        </div>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 self-start sm:self-auto">
-          1 mark each = 5 marks
-        </span>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Function Reference Box -->
-        <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-            Function Reference Box
-          </h3>
-          <ul class="space-y-2.5 text-sm text-slate-800">
-            <li class="flex gap-2.5"><span class="font-bold text-blue-800">A.</span> <span>Controls entry and exit of materials</span></li>
-            <li class="flex gap-2.5"><span class="font-bold text-blue-800">B.</span> <span>Stores water and nutrients</span></li>
-            <li class="flex gap-2.5"><span class="font-bold text-blue-800">C.</span> <span>Controls cell activities and contains DNA</span></li>
-            <li class="flex gap-2.5"><span class="font-bold text-blue-800">D.</span> <span>Produces energy</span></li>
-            <li class="flex gap-2.5"><span class="font-bold text-blue-800">E.</span> <span>Site of photosynthesis</span></li>
-          </ul>
-        </div>
-
-        <!-- Organelle Selectors -->
-        <div id="part-b-container" class="lg:col-span-7 space-y-3.5">
-          <!-- Rendered dynamically by JavaScript -->
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         PART C – DIAGRAM LABELING (8 MARKS)
-    ========================================================== -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 print-break-inside-avoid">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Section 3</span>
-          <h2 class="text-xl font-bold text-slate-900">Part C – Diagram Labeling</h2>
-          <p class="text-sm text-slate-600 mt-0.5">
-            Label the 8 active callout boxes on the plant cell diagram using the word bank below. (Greyed-out boxes are not tested.)
-          </p>
-        </div>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 self-start sm:self-auto">
-          1 mark each = 8 marks
-        </span>
-      </div>
-
-      <!-- Interactive Word Bank Pill Bar -->
-      <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 mb-5">
-        <p class="text-xs font-bold uppercase tracking-wider text-blue-900 mb-2">
-          Word Bank (8 Required Organelles):
-        </p>
-        <div id="word-bank-bar" class="flex flex-wrap gap-2">
-          <!-- Rendered dynamically -->
-        </div>
-      </div>
-
-      <!-- Responsive Plant Cell Diagram with Overlaid Pill Dropdowns -->
-      <div class="border border-slate-200 rounded-2xl p-2 sm:p-4 bg-white overflow-hidden">
-        <div class="diagram-wrapper" id="diagram-wrapper">
-          <img
-            src="cell-diagram.jpg"
-            alt="Cell Diagram to Label"
-            onerror="this.onerror=null; this.src='https://placehold.co/820x630/f8fafc/334155?text=Plant+Cell+Diagram';"
-          />
-
-          <!-- Muted Unused Pill Overlays (8 non-tested boxes) -->
-          <!-- Left 2 (Golgi / Vesicles) -->
-          <div class="cell-pill-muted" style="top: 19.3%; left: 2.0%; width: 20.2%; height: 9.2%;">Not tested</div>
-          <!-- Left 3 (Rough ER) -->
-          <div class="cell-pill-muted" style="top: 31.1%; left: 2.0%; width: 20.2%; height: 9.2%;">Not tested</div>
-          <!-- Left 5 (Nucleolus) -->
-          <div class="cell-pill-muted" style="top: 55.3%; left: 2.0%; width: 20.2%; height: 9.2%;">Not tested</div>
-          <!-- Left 6 (Smooth ER) -->
-          <div class="cell-pill-muted" style="top: 67.3%; left: 2.0%; width: 20.2%; height: 9.2%;">Not tested</div>
-
-          <!-- Right 1 (Cell wall top) -->
-          <div class="cell-pill-muted" style="top: 7.4%; left: 77.8%; width: 20.2%; height: 9.2%;">Not tested</div>
-          <!-- Right 2 (Peroxisome / Lysosome) -->
-          <div class="cell-pill-muted" style="top: 19.3%; left: 77.8%; width: 20.2%; height: 9.2%;">Not tested</div>
-          <!-- Right 3 (Golgi apparatus) -->
-          <div class="cell-pill-muted" style="top: 31.1%; left: 77.8%; width: 20.2%; height: 9.2%;">Not tested</div>
-          <!-- Right 8 (Cytoskeleton / Membrane bottom) -->
-          <div class="cell-pill-muted" style="top: 91.2%; left: 77.8%; width: 20.2%; height: 9.2%;">Not tested</div>
-
-          <!-- 8 Active Interactive Dropdown Pill Overlays -->
-          <!-- Left 1: Ribosomes -->
-          <select id="diag-L1" data-target="Ribosomes" aria-label="Diagram Label Left 1" class="cell-pill-select" style="top: 7.4%; left: 2.0%; width: 20.2%; height: 9.2%;"></select>
-
-          <!-- Left 4: Nucleus -->
-          <select id="diag-L4" data-target="Nucleus" aria-label="Diagram Label Left 4" class="cell-pill-select" style="top: 43.3%; left: 2.0%; width: 20.2%; height: 9.2%;"></select>
-
-          <!-- Left 7: Cell wall -->
-          <select id="diag-L7" data-target="Cell wall" aria-label="Diagram Label Left 7" class="cell-pill-select" style="top: 79.3%; left: 2.0%; width: 20.2%; height: 9.2%;"></select>
-
-          <!-- Left 8: Cell membrane -->
-          <select id="diag-L8" data-target="Cell membrane" aria-label="Diagram Label Left 8" class="cell-pill-select" style="top: 91.2%; left: 2.0%; width: 20.2%; height: 9.2%;"></select>
-
-          <!-- Right 4: Vacuole -->
-          <select id="diag-R4" data-target="Vacuole" aria-label="Diagram Label Right 4" class="cell-pill-select" style="top: 43.3%; left: 77.8%; width: 20.2%; height: 9.2%;"></select>
-
-          <!-- Right 5: Chloroplast -->
-          <select id="diag-R5" data-target="Chloroplast" aria-label="Diagram Label Right 5" class="cell-pill-select" style="top: 55.3%; left: 77.8%; width: 20.2%; height: 9.2%;"></select>
-
-          <!-- Right 6: Cytoplasm -->
-          <select id="diag-R6" data-target="Cytoplasm" aria-label="Diagram Label Right 6" class="cell-pill-select" style="top: 67.3%; left: 77.8%; width: 20.2%; height: 9.2%;"></select>
-
-          <!-- Right 7: Mitochondria -->
-          <select id="diag-R7" data-target="Mitochondria" aria-label="Diagram Label Right 7" class="cell-pill-select" style="top: 79.3%; left: 77.8%; width: 20.2%; height: 9.2%;"></select>
-        </div>
-      </div>
-
-      <!-- Post-submission Diagram Answer Key Review (Hidden until submitted) -->
-      <div id="part-c-feedback" class="hidden mt-5 bg-slate-50 border border-slate-200 rounded-xl p-4">
-        <h3 class="text-sm font-bold text-slate-900 mb-2">Diagram Labeling Review:</h3>
-        <div id="part-c-feedback-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         PART D – SHORT ANSWER (10 MARKS)
-    ========================================================== -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Section 4</span>
-          <h2 class="text-xl font-bold text-slate-900">Part D – Short Answer</h2>
-          <p class="text-sm text-slate-600 mt-0.5">Answer each question clearly using complete sentences.</p>
-        </div>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 self-start sm:self-auto">
-          2 marks each = 10 marks
-        </span>
-      </div>
-
-      <div id="part-d-container" class="space-y-6">
-        <!-- Rendered dynamically -->
-      </div>
-    </section>
-
-    <!-- =========================================================
-         PART E – APPLICATION QUESTION (6 MARKS)
-    ========================================================== -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Section 5</span>
-          <h2 class="text-xl font-bold text-slate-900">Part E – Application Questions</h2>
-          <p class="text-sm text-slate-600 mt-0.5">Apply your understanding of cell organelles and structures in detail.</p>
-        </div>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 self-start sm:self-auto">
-          3 marks each = 6 marks
-        </span>
-      </div>
-
-      <div id="part-e-container" class="space-y-6">
-        <!-- Rendered dynamically -->
-      </div>
-    </section>
-
-    <!-- =========================================================
-         SUBMIT SECTION & CUSTOM CONFIRMATION MODAL
-    ========================================================== -->
-    <section id="submit-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center no-print">
-      <p class="text-sm text-slate-600 mb-4">
-        Once you submit your test, your answers will be locked and your score for Parts A–C will be calculated.
-      </p>
-      <button
-        type="button"
-        id="submit-test-btn"
-        onclick="handleSubmissionAttempt()"
-        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-blue-700 text-white font-bold text-base px-8 py-3.5 rounded-xl shadow-md transition cursor-pointer"
-      >
-        <span>Submit Test</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-        </svg>
-      </button>
-    </section>
-
-  </main>
-
-  <!-- Custom Modal Dialog (Replaces browser confirm/alert) -->
-  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
-      <div class="flex items-start gap-3">
-        <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 font-bold text-lg">
-          !
-        </div>
-        <div>
-          <h3 id="modal-title" class="text-lg font-bold text-slate-900">Ready to Submit?</h3>
-          <p id="modal-message" class="text-sm text-slate-600 mt-1"></p>
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-3 pt-2">
-        <button
-          type="button"
-          id="modal-cancel-btn"
-          onclick="closeModal()"
-          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition cursor-pointer"
-        >
-          Go Back & Review
-        </button>
-        <button
-          type="button"
-          id="modal-confirm-btn"
-          onclick="finalizeSubmission()"
-          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-xs transition cursor-pointer"
-        >
-          Confirm & Submit
-        </button>
+    <div class="question-block">
+      <div class="question-title">1. Which scientist first used the term “cell” after observing cork under a microscope?</div>
+      <div class="options">
+        <label><input type="radio" name="q1" value="a"> a) Leeuwenhoek</label>
+        <label><input type="radio" name="q1" value="b"> b) Hooke</label>
+        <label><input type="radio" name="q1" value="c"> c) Schleiden</label>
+        <label><input type="radio" name="q1" value="d"> d) Virchow</label>
       </div>
     </div>
-  </div>
 
-  <!-- Application Logic -->
-  <script>
-    // =========================================================================
-    // 1. EXAM DATA DEFINITIONS
-    // =========================================================================
+    <div class="question-block">
+      <div class="question-title">2. Which organelle is responsible for producing energy in the cell?</div>
+      <div class="options">
+        <label><input type="radio" name="q2" value="a"> a) Nucleus</label>
+        <label><input type="radio" name="q2" value="b"> b) Vacuole</label>
+        <label><input type="radio" name="q2" value="c"> c) Mitochondria</label>
+        <label><input type="radio" name="q2" value="d"> d) Cell wall</label>
+      </div>
+    </div>
 
-    const partAQuestions = [
-      {
-        id: 'mc1',
-        num: 1,
-        question: 'Which scientist first used the term “cell” after observing cork under a microscope?',
-        options: [
-          { key: 'a', text: 'Leeuwenhoek' },
-          { key: 'b', text: 'Hooke' },
-          { key: 'c', text: 'Schleiden' },
-          { key: 'd', text: 'Virchow' }
-        ],
-        correct: 'b'
-      },
-      {
-        id: 'mc2',
-        num: 2,
-        question: 'Which organelle is responsible for producing energy in the cell?',
-        options: [
-          { key: 'a', text: 'Nucleus' },
-          { key: 'b', text: 'Vacuole' },
-          { key: 'c', text: 'Mitochondria' },
-          { key: 'd', text: 'Cell wall' }
-        ],
-        correct: 'c'
-      },
-      {
-        id: 'mc3',
-        num: 3,
-        question: 'Which structure is found only in plant cells?',
-        options: [
-          { key: 'a', text: 'Mitochondria' },
-          { key: 'b', text: 'Cell membrane' },
-          { key: 'c', text: 'Chloroplast' },
-          { key: 'd', text: 'Nucleus' }
-        ],
-        correct: 'c'
-      },
-      {
-        id: 'mc4',
-        num: 4,
-        question: 'The part of the microscope that you look through is called the:',
-        options: [
-          { key: 'a', text: 'Coarse adjustment knob' },
-          { key: 'b', text: 'Eyepiece' },
-          { key: 'c', text: 'Objective lens' },
-          { key: 'd', text: 'Stage' }
-        ],
-        correct: 'b'
-      },
-      {
-        id: 'mc5',
-        num: 5,
-        question: 'Which of the following is NOT part of the cell theory?',
-        options: [
-          { key: 'a', text: 'All living things are made of cells.' },
-          { key: 'b', text: 'All cells come from pre-existing cells.' },
-          { key: 'c', text: 'Cells are the basic unit of life.' },
-          { key: 'd', text: 'Cells can be created from non-living matter.' }
-        ],
-        correct: 'd'
-      },
-      {
-        id: 'mc6',
-        num: 6,
-        question: 'The main function of ribosomes is to:',
-        options: [
-          { key: 'a', text: 'Store water and nutrients' },
-          { key: 'b', text: 'Produce proteins' },
-          { key: 'c', text: 'Control cell activities' },
-          { key: 'd', text: 'Break down waste' }
-        ],
-        correct: 'b'
-      },
-      {
-        id: 'mc7',
-        num: 7,
-        question: 'A single-celled organism is called:',
-        options: [
-          { key: 'a', text: 'Multicellular' },
-          { key: 'b', text: 'Protist' },
-          { key: 'c', text: 'Eukaryotic' },
-          { key: 'd', text: 'Unicellular' }
-        ],
-        correct: 'd'
-      },
-      {
-        id: 'mc8',
-        num: 8,
-        question: 'Which level of biological organization comes after tissues?',
-        options: [
-          { key: 'a', text: 'Cells' },
-          { key: 'b', text: 'Organs' },
-          { key: 'c', text: 'Organ systems' },
-          { key: 'd', text: 'Organisms' }
-        ],
-        correct: 'b'
-      },
-      {
-        id: 'mc9',
-        num: 9,
-        question: 'The clear jelly-like substance inside a cell is called:',
-        options: [
-          { key: 'a', text: 'Cytoplasm' },
-          { key: 'b', text: 'Vacuole' },
-          { key: 'c', text: 'Nucleus' },
-          { key: 'd', text: 'Membrane' }
-        ],
-        correct: 'a'
-      },
-      {
-        id: 'mc10',
-        num: 10,
-        question: 'The ____________ packages ___________ for transport around the cell.',
-        options: [
-          { key: 'a', text: 'Endoplasmic reticulum, fats' },
-          { key: 'b', text: 'Golgi body, proteins and fats' },
-          { key: 'c', text: 'Endoplasmic reticulum, proteins' },
-          { key: 'd', text: 'Golgi body, waste products' }
-        ],
-        correct: 'b'
-      }
-    ];
+    <div class="question-block">
+      <div class="question-title">3. Which structure is found only in plant cells?</div>
+      <div class="options">
+        <label><input type="radio" name="q3" value="a"> a) Mitochondria</label>
+        <label><input type="radio" name="q3" value="b"> b) Cell membrane</label>
+        <label><input type="radio" name="q3" value="c"> c) Chloroplast</label>
+        <label><input type="radio" name="q3" value="d"> d) Nucleus</label>
+      </div>
+    </div>
 
-    const partBItems = [
-      { id: 'match1', num: 1, organelle: 'Mitochondria', correct: 'D' },
-      { id: 'match2', num: 2, organelle: 'Vacuole', correct: 'B' },
-      { id: 'match3', num: 3, organelle: 'Nucleus', correct: 'C' },
-      { id: 'match4', num: 4, organelle: 'Cell membrane', correct: 'A' },
-      { id: 'match5', num: 5, organelle: 'Chloroplast', correct: 'E' }
-    ];
+    <div class="question-block">
+      <div class="question-title">4. The part of the microscope that you look through is called the:</div>
+      <div class="options">
+        <label><input type="radio" name="q4" value="a"> a) Coarse adjustment knob</label>
+        <label><input type="radio" name="q4" value="b"> b) Eyepiece</label>
+        <label><input type="radio" name="q4" value="c"> c) Objective lens</label>
+        <label><input type="radio" name="q4" value="d"> d) Stage</label>
+      </div>
+    </div>
 
-    const matchingChoices = [
-      { value: 'A', label: 'A – Controls entry and exit of materials' },
-      { value: 'B', label: 'B – Stores water and nutrients' },
-      { value: 'C', label: 'C – Controls cell activities and contains DNA' },
-      { value: 'D', label: 'D – Produces energy' },
-      { value: 'E', label: 'E – Site of photosynthesis' }
-    ];
+    <div class="question-block">
+      <div class="question-title">5. Which of the following is NOT part of the cell theory?</div>
+      <div class="options">
+        <label><input type="radio" name="q5" value="a"> a) All living things are made of cells.</label>
+        <label><input type="radio" name="q5" value="b"> b) All cells come from pre-existing cells.</label>
+        <label><input type="radio" name="q5" value="c"> c) Cells are the basic unit of life.</label>
+        <label><input type="radio" name="q5" value="d"> d) Cells can be created from non-living matter.</label>
+      </div>
+    </div>
 
-    const wordBankTerms = [
-      'Nucleus',
-      'Cell wall',
-      'Cell membrane',
-      'Chloroplast',
-      'Cytoplasm',
-      'Mitochondria',
-      'Vacuole',
-      'Ribosomes'
-    ];
+    <div class="question-block">
+      <div class="question-title">6. The main function of ribosomes is to:</div>
+      <div class="options">
+        <label><input type="radio" name="q6" value="a"> a) Store water and nutrients</label>
+        <label><input type="radio" name="q6" value="b"> b) Produce proteins</label>
+        <label><input type="radio" name="q6" value="c"> c) Control cell activities</label>
+        <label><input type="radio" name="q6" value="d"> d) Break down waste</label>
+      </div>
+    </div>
 
-    const diagramSelectMeta = [
-      { id: 'diag-L1', location: 'Top-Left Pointer', target: 'Ribosomes' },
-      { id: 'diag-L4', location: 'Middle-Left Pointer', target: 'Nucleus' },
-      { id: 'diag-L7', location: 'Lower-Left Outer Pointer', target: 'Cell wall' },
-      { id: 'diag-L8', location: 'Bottom-Left Inner Pointer', target: 'Cell membrane' },
-      { id: 'diag-R4', location: 'Middle-Right Pointer', target: 'Vacuole' },
-      { id: 'diag-R5', location: 'Lower-Middle-Right Pointer', target: 'Chloroplast' },
-      { id: 'diag-R6', location: 'Lower-Right Open Space Pointer', target: 'Cytoplasm' },
-      { id: 'diag-R7', location: 'Bottom-Right Organelle Pointer', target: 'Mitochondria' }
-    ];
+    <div class="question-block">
+      <div class="question-title">7. A single-celled organism is called:</div>
+      <div class="options">
+        <label><input type="radio" name="q7" value="a"> a) Multicellular</label>
+        <label><input type="radio" name="q7" value="b"> b) Protist</label>
+        <label><input type="radio" name="q7" value="c"> c) Eukaryotic</label>
+        <label><input type="radio" name="q7" value="d"> d) Unicellular</label>
+      </div>
+    </div>
 
-    const partDQuestions = [
-      {
-        id: 'sa1',
-        num: 1,
-        question: 'State two differences between plant and animal cells.',
-        rubric: 'Sample Answer (2 marks): Plant cells have a rigid cell wall and chloroplasts (for photosynthesis), whereas animal cells do not. Plant cells also typically have one large central vacuole, while animal cells have smaller vacuoles.'
-      },
-      {
-        id: 'sa2',
-        num: 2,
-        question: 'Write the three main points of the cell theory.',
-        rubric: 'Sample Answer (2 marks): (1) All living things are composed of one or more cells. (2) The cell is the basic unit of structure and function in all living organisms. (3) All cells come from pre-existing cells.'
-      },
-      {
-        id: 'sa3',
-        num: 3,
-        question: 'What is one advantage and one disadvantage of being unicellular?',
-        rubric: 'Sample Answer (2 marks): Advantage: Requires very little energy/food and can reproduce quickly. Disadvantage: If that single cell is damaged or dies, the entire organism dies (and it cannot grow large or perform complex specialized functions).'
-      },
-      {
-        id: 'sa4',
-        num: 4,
-        question: 'List the levels of biological organization in order from smallest to largest.',
-        rubric: 'Sample Answer (2 marks): Cells → Tissues → Organs → Organ systems → Organism.'
-      },
-      {
-        id: 'sa5',
-        num: 5,
-        question: 'Describe one safety rule when using a microscope and explain why it is important.',
-        rubric: 'Sample Answer (2 marks): Always carry the microscope with two hands (one on the arm and one under the base) to prevent dropping and damaging the lenses; OR never use the coarse adjustment knob on high power so you do not crack the glass slide or damage the objective lens.'
-      }
-    ];
+    <div class="question-block">
+      <div class="question-title">8. Which level of biological organization comes after tissues?</div>
+      <div class="options">
+        <label><input type="radio" name="q8" value="a"> a) Cells</label>
+        <label><input type="radio" name="q8" value="b"> b) Organs</label>
+        <label><input type="radio" name="q8" value="c"> c) Organ systems</label>
+        <label><input type="radio" name="q8" value="d"> d) Organisms</label>
+      </div>
+    </div>
 
-    const partEQuestions = [
-      {
-        id: 'app1',
-        num: 1,
-        question: 'Imagine you are a mitochondrion. Write a short description of your job in the cell from your own perspective.',
-        rubric: 'Sample Answer (3 marks): "I am a mitochondrion, often called the powerhouse of the cell. My job is to take in nutrients/sugar (glucose) and oxygen and convert them into usable energy (through cellular respiration) so the rest of the cell has the power it needs to grow, move, and carry out its daily functions."'
-      },
-      {
-        id: 'app2',
-        num: 2,
-        question: 'A scientist observes a cell under a microscope that has a cell wall, chloroplasts, and a large vacuole. Is it a plant or animal cell? Explain your reasoning.',
-        rubric: 'Sample Answer (3 marks): It is a plant cell. Animal cells do not have a cell wall for rigid structural support or chloroplasts for making food via photosynthesis, and they have small vacuoles rather than a single large central vacuole.'
-      }
-    ];
+    <div class="question-block">
+      <div class="question-title">9. The clear jelly-like substance inside a cell is called:</div>
+      <div class="options">
+        <label><input type="radio" name="q9" value="a"> a) Cytoplasm</label>
+        <label><input type="radio" name="q9" value="b"> b) Vacuole</label>
+        <label><input type="radio" name="q9" value="c"> c) Nucleus</label>
+        <label><input type="radio" name="q9" value="d"> d) Membrane</label>
+      </div>
+    </div>
 
-    let isSubmitted = false;
+    <div class="question-block">
+      <div class="question-title">10. The ______________ packages ______________ for transport around the cell.</div>
+      <div class="options">
+        <label><input type="radio" name="q10" value="a"> a) Endoplasmic reticulum, fats</label>
+        <label><input type="radio" name="q10" value="b"> b) Golgi body, proteins and fats</label>
+        <label><input type="radio" name="q10" value="c"> c) Endoplasmic reticulum, proteins</label>
+        <label><input type="radio" name="q10" value="d"> d) Golgi body, waste products</label>
+      </div>
+    </div>
 
-    // =========================================================================
-    // 2. INITIALIZATION & RENDERING
-    // =========================================================================
+    <!-- PART B -->
+    <h2>Part B – Matching (1 mark each = 5 marks)</h2>
+    <p>Match the organelle to its function. Select the correct letter beside each organelle.</p>
 
-    window.addEventListener('DOMContentLoaded', () => {
-      // Auto-fill today's date in YYYY-MM-DD format
-      const dateInput = document.getElementById('exam-date');
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      dateInput.value = `${yyyy}-${mm}-${dd}`;
-
-      renderPartA();
-      renderPartB();
-      renderPartCControls();
-      renderPartD();
-      renderPartE();
-
-      // Attach global input listeners for live progress tracking
-      document.addEventListener('change', updateProgress);
-      document.addEventListener('input', updateProgress);
-      updateProgress();
-    });
-
-    function renderPartA() {
-      const container = document.getElementById('part-a-container');
-      container.innerHTML = partAQuestions.map(q => `
-        <div id="card-${q.id}" class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50 transition print-break-inside-avoid">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <p class="font-semibold text-slate-900 text-sm sm:text-base">
-              <span class="text-blue-800 font-bold mr-1.5">${q.num}.</span> ${q.question}
-            </p>
-            <span id="badge-${q.id}" class="hidden shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            ${q.options.map(opt => `
-              <label id="label-${q.id}-${opt.key}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-blue-400 cursor-pointer transition">
-                <input
-                  type="radio"
-                  name="${q.id}"
-                  value="${opt.key}"
-                  class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-slate-300"
-                />
-                <span class="text-sm text-slate-800">
-                  <strong class="font-semibold text-slate-600 mr-1">${opt.key})</strong> ${opt.text}
-                </span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderPartB() {
-      const container = document.getElementById('part-b-container');
-      container.innerHTML = partBItems.map(item => `
-        <div id="card-${item.id}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-blue-800 text-sm">${item.num}.</span>
-            <span class="font-semibold text-slate-900 text-sm sm:text-base">${item.organelle}</span>
-            <span id="badge-${item.id}" class="hidden px-2 py-0.5 rounded-full text-xs font-bold"></span>
-          </div>
-          <select
-            id="${item.id}"
-            aria-label="Match function for ${item.organelle}"
-            class="w-full sm:w-72 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-          >
-            <option value="">-- Select Function --</option>
-            ${matchingChoices.map(c => `<option value="${c.value}">${c.label}</option>`).join('')}
+    <div class="matching-grid">
+      <div>
+        <div class="matching-item">
+          <span><strong>1. Mitochondria</strong></span>
+          <select id="m1">
+            <option value="">-- Select --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
           </select>
         </div>
-      `).join('');
-    }
-
-    function renderPartCControls() {
-      // Populate Word Bank Pill Bar
-      const wordBankBar = document.getElementById('word-bank-bar');
-      wordBankBar.innerHTML = wordBankTerms.map(term => `
-        <span
-          data-word-pill="${term}"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white border border-blue-200 text-slate-800 shadow-2xs transition"
-        >
-          <span>${term}</span>
-        </span>
-      `).join('');
-
-      // Populate all 8 diagram overlay dropdowns
-      diagramSelectMeta.forEach(meta => {
-        const selectEl = document.getElementById(meta.id);
-        selectEl.innerHTML = `
-          <option value="">-- Select --</option>
-          ${wordBankTerms.map(term => `<option value="${term}">${term}</option>`).join('')}
-        `;
-        selectEl.addEventListener('change', syncWordBankHighlights);
-      });
-    }
-
-    function syncWordBankHighlights() {
-      const selectedValues = new Set(
-        diagramSelectMeta.map(m => document.getElementById(m.id).value).filter(Boolean)
-      );
-
-      document.querySelectorAll('[data-word-pill]').forEach(pill => {
-        const term = pill.getAttribute('data-word-pill');
-        if (selectedValues.has(term)) {
-          pill.classList.remove('bg-white', 'text-slate-800', 'border-blue-200');
-          pill.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
-        } else {
-          pill.classList.add('bg-white', 'text-slate-800', 'border-blue-200');
-          pill.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
-        }
-      });
-    }
-
-    function renderPartD() {
-      const container = document.getElementById('part-d-container');
-      container.innerHTML = partDQuestions.map(q => `
-        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5 print-break-inside-avoid">
-          <div class="flex items-start justify-between gap-2">
-            <label for="${q.id}" class="font-semibold text-slate-900 text-sm sm:text-base">
-              <span class="text-blue-800 font-bold mr-1.5">${q.num}.</span> ${q.question}
-            </label>
-            <span class="text-xs font-semibold text-slate-500 shrink-0">[2 marks]</span>
-          </div>
-          <textarea
-            id="${q.id}"
-            rows="3"
-            placeholder="Type your answer here..."
-            class="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none transition"
-          ></textarea>
-          <div id="rubric-${q.id}" class="hidden p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-950">
-            ${q.rubric}
-          </div>
+        <div class="matching-item">
+          <span><strong>2. Vacuole</strong></span>
+          <select id="m2">
+            <option value="">-- Select --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
         </div>
-      `).join('');
-    }
-
-    function renderPartE() {
-      const container = document.getElementById('part-e-container');
-      container.innerHTML = partEQuestions.map(q => `
-        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5 print-break-inside-avoid">
-          <div class="flex items-start justify-between gap-2">
-            <label for="${q.id}" class="font-semibold text-slate-900 text-sm sm:text-base">
-              <span class="text-blue-800 font-bold mr-1.5">${q.num}.</span> ${q.question}
-            </label>
-            <span class="text-xs font-semibold text-slate-500 shrink-0">[3 marks]</span>
-          </div>
-          <textarea
-            id="${q.id}"
-            rows="4"
-            placeholder="Write a detailed response..."
-            class="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none transition"
-          ></textarea>
-          <div id="rubric-${q.id}" class="hidden p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-950">
-            ${q.rubric}
-          </div>
+        <div class="matching-item">
+          <span><strong>3. Nucleus</strong></span>
+          <select id="m3">
+            <option value="">-- Select --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
         </div>
-      `).join('');
+        <div class="matching-item">
+          <span><strong>4. Cell membrane</strong></span>
+          <select id="m4">
+            <option value="">-- Select --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </div>
+        <div class="matching-item">
+          <span><strong>5. Chloroplast</strong></span>
+          <select id="m5">
+            <option value="">-- Select --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="functions-box">
+        <h3>Functions</h3>
+        <ul>
+          <li><strong>A.</strong> Controls entry and exit of materials</li>
+          <li><strong>B.</strong> Stores water and nutrients</li>
+          <li><strong>C.</strong> Controls cell activities and contains DNA</li>
+          <li><strong>D.</strong> Produces energy</li>
+          <li><strong>E.</strong> Site of photosynthesis</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PART C -->
+    <h2>Part C – Diagram Labeling (1 mark each = 8 marks)</h2>
+    <p>Label the plant cell diagram below by selecting the correct structure in each oval box.</p>
+    <div class="word-bank">
+      <strong>Word Bank:</strong> Nucleus, Cell wall, Cell membrane, Chloroplast, Cytoplasm, Mitochondria, Vacuole, Ribosomes
+      <br><span style="color: var(--muted); font-size: 0.88rem;">(Note: Select "— Unused —" for extra pointer boxes on the diagram that are not one of the 8 terms above.)</span>
+    </div>
+
+    <div class="diagram-wrapper">
+      <img src="cell-diagram.jpg" alt="Plant Cell Diagram">
+      <!-- Left side ovals (top to bottom) -->
+      <select class="diagram-label" id="d_L1" style="left: 12.1%; top: 7.4%;"></select>
+      <select class="diagram-label" id="d_L2" style="left: 12.1%; top: 19.3%;"></select>
+      <select class="diagram-label" id="d_L3" style="left: 12.1%; top: 31.3%;"></select>
+      <select class="diagram-label" id="d_L4" style="left: 12.1%; top: 43.3%;"></select>
+      <select class="diagram-label" id="d_L5" style="left: 12.1%; top: 55.3%;"></select>
+      <select class="diagram-label" id="d_L6" style="left: 12.1%; top: 67.3%;"></select>
+      <select class="diagram-label" id="d_L7" style="left: 12.1%; top: 79.3%;"></select>
+      <select class="diagram-label" id="d_L8" style="left: 12.1%; top: 91.3%;"></select>
+
+      <!-- Right side ovals (top to bottom) -->
+      <select class="diagram-label" id="d_R1" style="left: 88.0%; top: 7.4%;"></select>
+      <select class="diagram-label" id="d_R2" style="left: 88.0%; top: 19.3%;"></select>
+      <select class="diagram-label" id="d_R3" style="left: 88.0%; top: 31.3%;"></select>
+      <select class="diagram-label" id="d_R4" style="left: 88.0%; top: 43.3%;"></select>
+      <select class="diagram-label" id="d_R5" style="left: 88.0%; top: 55.3%;"></select>
+      <select class="diagram-label" id="d_R6" style="left: 88.0%; top: 67.3%;"></select>
+      <select class="diagram-label" id="d_R7" style="left: 88.0%; top: 79.3%;"></select>
+      <select class="diagram-label" id="d_R8" style="left: 88.0%; top: 91.3%;"></select>
+    </div>
+
+    <!-- PART D -->
+    <h2>Part D – Short Answer (2 marks each = 10 marks)</h2>
+
+    <div class="question-block">
+      <div class="question-title">1. State two differences between plant and animal cells.</div>
+      <textarea id="sa1" placeholder="Type your answer here..."></textarea>
+    </div>
+
+    <div class="question-block">
+      <div class="question-title">2. Write the three main points of the cell theory.</div>
+      <textarea id="sa2" placeholder="Type your answer here..."></textarea>
+    </div>
+
+    <div class="question-block">
+      <div class="question-title">3. What is one advantage and one disadvantage of being unicellular?</div>
+      <textarea id="sa3" placeholder="Type your answer here..."></textarea>
+    </div>
+
+    <div class="question-block">
+      <div class="question-title">4. List the levels of biological organization in order from smallest to largest.</div>
+      <textarea id="sa4" placeholder="Type your answer here..."></textarea>
+    </div>
+
+    <div class="question-block">
+      <div class="question-title">5. Describe one safety rule when using a microscope and explain why it is important.</div>
+      <textarea id="sa5" placeholder="Type your answer here..."></textarea>
+    </div>
+
+    <!-- PART E -->
+    <h2>Part E – Application Questions (3 marks each = 6 marks)</h2>
+
+    <div class="question-block">
+      <div class="question-title">1. Imagine you are a mitochondrion. Write a short description of your job in the cell from your own perspective.</div>
+      <textarea id="app1" placeholder="Type your answer here..."></textarea>
+    </div>
+
+    <div class="question-block">
+      <div class="question-title">2. A scientist observes a cell under a microscope that has a cell wall, chloroplasts, and a large vacuole. Is it a plant or animal cell? Explain your reasoning.</div>
+      <textarea id="app2" placeholder="Type your answer here..."></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn" onclick="submitTest()">Submit Test</button>
+    </div>
+  </form>
+
+  <!-- COMPLETION VIEW (Only shows score + PDF download; all answers hidden) -->
+  <div id="completion-panel">
+    <h2>Test Submitted Successfully</h2>
+    <p id="studentSummaryHeader" style="font-weight: 600; font-size: 1.05rem; margin-bottom: 8px;"></p>
+
+    <div class="score-card">
+      <div style="font-size: 0.95rem; color: var(--muted); font-weight: 600;">Auto-Graded Score (Parts A, B &amp; C)</div>
+      <div class="score-number" id="autoScoreDisplay">0 / 23</div>
+      <div style="font-size: 0.88rem; color: var(--muted);" id="breakdownDisplay"></div>
+    </div>
+
+    <p class="note-text">
+      Your test has been locked and your answers have been hidden. Parts D and E (16 marks) will be graded by your teacher. Please download your PDF report below and send it to your teacher for review.
+    </p>
+
+    <button type="button" class="btn btn-pdf" onclick="downloadTeacherPDF()">Download PDF for Teacher Review</button>
+  </div>
+</div>
+
+<script>
+  // Set default date to today
+  document.getElementById('testDate').valueAsDate = new Date();
+
+  // Populate Part C diagram dropdowns
+  const diagramTerms = [
+    "",
+    "Nucleus",
+    "Cell wall",
+    "Cell membrane",
+    "Chloroplast",
+    "Cytoplasm",
+    "Mitochondria",
+    "Vacuole",
+    "Ribosomes",
+    "— Unused —"
+  ];
+
+  document.querySelectorAll('.diagram-label').forEach(select => {
+    diagramTerms.forEach(term => {
+      const opt = document.createElement('option');
+      opt.value = term;
+      opt.textContent = term === "" ? "Select..." : term;
+      select.appendChild(opt);
+    });
+  });
+
+  // Store test results in memory for PDF generation (not displayed on screen)
+  let submissionRecord = null;
+
+  function submitTest() {
+    const nameInput = document.getElementById('studentName').value.trim();
+    if (!nameInput) {
+      alert("Please enter your full name at the top of the test before submitting.");
+      document.getElementById('studentName').focus();
+      return;
     }
 
-    // =========================================================================
-    // 3. PROGRESS TRACKING
-    // =========================================================================
-
-    function getAnsweredCount() {
-      let count = 0;
-
-      // Part A (10)
-      partAQuestions.forEach(q => {
-        if (document.querySelector(`input[name="${q.id}"]:checked`)) count++;
-      });
-
-      // Part B (5)
-      partBItems.forEach(item => {
-        if (document.getElementById(item.id).value !== '') count++;
-      });
-
-      // Part C (8)
-      diagramSelectMeta.forEach(meta => {
-        if (document.getElementById(meta.id).value !== '') count++;
-      });
-
-      // Part D (5)
-      partDQuestions.forEach(q => {
-        if (document.getElementById(q.id).value.trim().length > 0) count++;
-      });
-
-      // Part E (2)
-      partEQuestions.forEach(q => {
-        if (document.getElementById(q.id).value.trim().length > 0) count++;
-      });
-
-      return count;
+    if (!confirm("Are you sure you want to submit your test? You will not be able to view or change your answers afterward.")) {
+      return;
     }
 
-    function updateProgress() {
-      const total = 30;
-      const answered = getAnsweredCount();
-      const pct = Math.round((answered / total) * 100);
+    const testDate = document.getElementById('testDate').value || "Not provided";
 
-      document.getElementById('progress-text').textContent = `${answered} / ${total} Answered`;
-      document.getElementById('progress-bar').style.width = `${pct}%`;
-    }
+    // Part A Answer Key & Questions
+    const partAQuestions = [
+      { id: "q1", q: "1. Scientist who first used the term 'cell'", key: "b", choices: { a: "Leeuwenhoek", b: "Hooke", c: "Schleiden", d: "Virchow" } },
+      { id: "q2", q: "2. Organelle responsible for producing energy", key: "c", choices: { a: "Nucleus", b: "Vacuole", c: "Mitochondria", d: "Cell wall" } },
+      { id: "q3", q: "3. Structure found only in plant cells", key: "c", choices: { a: "Mitochondria", b: "Cell membrane", c: "Chloroplast", d: "Nucleus" } },
+      { id: "q4", q: "4. Part of microscope you look through", key: "b", choices: { a: "Coarse adjustment knob", b: "Eyepiece", c: "Objective lens", d: "Stage" } },
+      { id: "q5", q: "5. NOT part of cell theory", key: "d", choices: { a: "All living things are made of cells.", b: "All cells come from pre-existing cells.", c: "Cells are the basic unit of life.", d: "Cells can be created from non-living matter." } },
+      { id: "q6", q: "6. Main function of ribosomes", key: "b", choices: { a: "Store water and nutrients", b: "Produce proteins", c: "Control cell activities", d: "Break down waste" } },
+      { id: "q7", q: "7. Single-celled organism", key: "d", choices: { a: "Multicellular", b: "Protist", c: "Eukaryotic", d: "Unicellular" } },
+      { id: "q8", q: "8. Level after tissues", key: "b", choices: { a: "Cells", b: "Organs", c: "Organ systems", d: "Organisms" } },
+      { id: "q9", q: "9. Clear jelly-like substance inside a cell", key: "a", choices: { a: "Cytoplasm", b: "Vacuole", c: "Nucleus", d: "Membrane" } },
+      { id: "q10", q: "10. Packages proteins and fats for transport", key: "b", choices: { a: "Endoplasmic reticulum, fats", b: "Golgi body, proteins and fats", c: "Endoplasmic reticulum, proteins", d: "Golgi body, waste products" } }
+    ];
 
-    // =========================================================================
-    // 4. SUBMISSION, MODAL & GRADING ENGINE
-    // =========================================================================
+    let scoreA = 0;
+    const partAResults = partAQuestions.map(item => {
+      const selected = document.querySelector(`input[name="${item.id}"]:checked`);
+      const val = selected ? selected.value : "";
+      const correct = val === item.key;
+      if (correct) scoreA++;
+      return {
+        question: item.q,
+        studentAnswer: val ? `${val}) ${item.choices[val]}` : "(No answer)",
+        correctAnswer: `${item.key}) ${item.choices[item.key]}`,
+        isCorrect: correct
+      };
+    });
 
-    function handleSubmissionAttempt() {
-      if (isSubmitted) return;
+    // Part B Answer Key
+    const partBItems = [
+      { id: "m1", label: "1. Mitochondria", key: "D" },
+      { id: "m2", label: "2. Vacuole", key: "B" },
+      { id: "m3", label: "3. Nucleus", key: "C" },
+      { id: "m4", label: "4. Cell membrane", key: "A" },
+      { id: "m5", label: "5. Chloroplast", key: "E" }
+    ];
 
-      const studentName = document.getElementById('student-name').value.trim();
-      const answered = getAnsweredCount();
-      const total = 30;
-      const unanswered = total - answered;
+    let scoreB = 0;
+    const partBResults = partBItems.map(item => {
+      const val = document.getElementById(item.id).value;
+      const correct = val === item.key;
+      if (correct) scoreB++;
+      return {
+        label: item.label,
+        studentAnswer: val || "(No answer)",
+        correctAnswer: item.key,
+        isCorrect: correct
+      };
+    });
 
-      const modal = document.getElementById('custom-modal');
-      const modalTitle = document.getElementById('modal-title');
-      const modalMessage = document.getElementById('modal-message');
-      const modalIcon = document.getElementById('modal-icon');
+    // Part C Diagram Labeling Key
+    // Left side top-to-bottom: L2=Ribosomes, L4=Nucleus, L7=Cell wall
+    // Right side top-to-bottom: R1=Cell membrane, R4=Vacuole, R5=Chloroplast, R6=Cytoplasm, R7=Mitochondria
+    const diagramSlots = [
+      { id: "d_L1", pos: "Left 1 (Top - Peroxisome/Vesicle)", expected: null },
+      { id: "d_L2", pos: "Left 2 (Ribosomes)", expected: "Ribosomes" },
+      { id: "d_L3", pos: "Left 3 (Rough ER)", expected: null },
+      { id: "d_L4", pos: "Left 4 (Nucleus)", expected: "Nucleus" },
+      { id: "d_L5", pos: "Left 5 (Nucleolus)", expected: null },
+      { id: "d_L6", pos: "Left 6 (Smooth ER)", expected: null },
+      { id: "d_L7", pos: "Left 7 (Cell wall)", expected: "Cell wall" },
+      { id: "d_L8", pos: "Left 8 (Cytoskeleton)", expected: null },
+      { id: "d_R1", pos: "Right 1 (Top - Cell membrane)", expected: "Cell membrane" },
+      { id: "d_R2", pos: "Right 2 (Lysosome/Vesicle)", expected: null },
+      { id: "d_R3", pos: "Right 3 (Golgi apparatus)", expected: null },
+      { id: "d_R4", pos: "Right 4 (Vacuole)", expected: "Vacuole" },
+      { id: "d_R5", pos: "Right 5 (Chloroplast)", expected: "Chloroplast" },
+      { id: "d_R6", pos: "Right 6 (Cytoplasm)", expected: "Cytoplasm" },
+      { id: "d_R7", pos: "Right 7 (Mitochondria)", expected: "Mitochondria" },
+      { id: "d_R8", pos: "Right 8 (Plasmodesmata/Wall)", expected: null }
+    ];
 
-      if (!studentName) {
-        modalIcon.className = 'w-10 h-10 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0 font-bold text-lg';
-        modalIcon.textContent = '!';
-        modalTitle.textContent = 'Student Name Required';
-        modalMessage.textContent = 'Please enter your full name in the Student Information box at the top of the page before submitting your exam.';
-        document.getElementById('modal-confirm-btn').classList.add('hidden');
-        document.getElementById('modal-cancel-btn').textContent = 'Enter My Name';
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        return;
-      }
-
-      document.getElementById('modal-confirm-btn').classList.remove('hidden');
-      document.getElementById('modal-cancel-btn').textContent = 'Go Back & Review';
-
-      if (unanswered > 0) {
-        modalIcon.className = 'w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 font-bold text-lg';
-        modalIcon.textContent = '!';
-        modalTitle.textContent = `You have ${unanswered} unanswered question${unanswered === 1 ? '' : 's'}`;
-        modalMessage.textContent = `You have completed ${answered} out of ${total} questions. Once you submit, your answers will be locked. Are you sure you want to submit now?`;
+    let scoreC = 0;
+    const partCResults = diagramSlots.map(slot => {
+      const val = document.getElementById(slot.id).value;
+      if (slot.expected) {
+        const correct = val === slot.expected;
+        if (correct) scoreC++;
+        return {
+          position: slot.pos,
+          studentAnswer: val || "(Blank)",
+          expected: slot.expected,
+          isGraded: true,
+          isCorrect: correct
+        };
       } else {
-        modalIcon.className = 'w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-lg';
-        modalIcon.textContent = '✓';
-        modalTitle.textContent = 'Submit Completed Exam?';
-        modalMessage.textContent = 'All 30 questions have been answered! Click Confirm & Submit to lock your exam and generate your teacher report.';
+        return {
+          position: slot.pos,
+          studentAnswer: val || "(Blank)",
+          expected: "— Unused —",
+          isGraded: false,
+          isCorrect: null
+        };
       }
+    });
 
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
+    // Part D & E Written Responses
+    const partDResults = [
+      { q: "1. State two differences between plant and animal cells.", ans: document.getElementById("sa1").value.trim() || "(No response)" },
+      { q: "2. Write the three main points of the cell theory.", ans: document.getElementById("sa2").value.trim() || "(No response)" },
+      { q: "3. What is one advantage and one disadvantage of being unicellular?", ans: document.getElementById("sa3").value.trim() || "(No response)" },
+      { q: "4. List the levels of biological organization in order from smallest to largest.", ans: document.getElementById("sa4").value.trim() || "(No response)" },
+      { q: "5. Describe one safety rule when using a microscope and explain why it is important.", ans: document.getElementById("sa5").value.trim() || "(No response)" }
+    ];
 
-    function closeModal() {
-      const modal = document.getElementById('custom-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    const partEResults = [
+      { q: "1. Imagine you are a mitochondrion. Write a short description of your job in the cell from your own perspective.", ans: document.getElementById("app1").value.trim() || "(No response)" },
+      { q: "2. A scientist observes a cell under a microscope that has a cell wall, chloroplasts, and a large vacuole. Is it a plant or animal cell? Explain your reasoning.", ans: document.getElementById("app2").value.trim() || "(No response)" }
+    ];
 
-      if (!document.getElementById('student-name').value.trim()) {
-        document.getElementById('student-name').focus();
-      }
-    }
+    const totalAuto = scoreA + scoreB + scoreC;
 
-    function finalizeSubmission() {
-      closeModal();
-      isSubmitted = true;
+    submissionRecord = {
+      name: nameInput,
+      date: testDate,
+      scoreA,
+      scoreB,
+      scoreC,
+      totalAuto,
+      partAResults,
+      partBResults,
+      partCResults,
+      partDResults,
+      partEResults
+    };
 
-      // Grade Part A
-      let scoreA = 0;
-      const reportLinesA = [];
+    // Lock inputs and completely hide the test form so student cannot view answers
+    document.getElementById('studentName').disabled = true;
+    document.getElementById('testDate').disabled = true;
+    document.getElementById('testForm').style.display = 'none';
 
-      partAQuestions.forEach(q => {
-        const selectedInput = document.querySelector(`input[name="${q.id}"]:checked`);
-        const studentChoice = selectedInput ? selectedInput.value : null;
-        const isCorrect = studentChoice === q.correct;
-        if (isCorrect) scoreA++;
+    // Show completion panel with ONLY the score and PDF download button
+    document.getElementById('studentSummaryHeader').textContent = `Student: ${nameInput}  |  Date: ${testDate}`;
+    document.getElementById('autoScoreDisplay').textContent = `${totalAuto} / 23`;
+    document.getElementById('breakdownDisplay').textContent = `Part A: ${scoreA}/10  •  Part B: ${scoreB}/5  •  Part C: ${scoreC}/8`;
+    document.getElementById('completion-panel').style.display = 'block';
 
-        const card = document.getElementById(`card-${q.id}`);
-        const badge = document.getElementById(`badge-${q.id}`);
-        badge.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        if (isCorrect) {
-          card.classList.add('border-emerald-300', 'bg-emerald-50/40');
-          badge.classList.add('bg-emerald-100', 'text-emerald-800');
-          badge.textContent = '✓ 1 / 1';
-        } else {
-          card.classList.add('border-red-300', 'bg-red-50/30');
-          badge.classList.add('bg-red-100', 'text-red-800');
-          badge.textContent = `✗ 0 / 1 (Answer: ${q.correct.toUpperCase()})`;
-        }
+    // Automatically trigger the PDF download right away
+    downloadTeacherPDF();
+  }
 
-        // Highlight individual radio option cards
-        q.options.forEach(opt => {
-          const lbl = document.getElementById(`label-${q.id}-${opt.key}`);
-          if (opt.key === q.correct) {
-            lbl.classList.add('border-emerald-500', 'bg-emerald-50');
-          } else if (opt.key === studentChoice && !isCorrect) {
-            lbl.classList.add('border-red-500', 'bg-red-50');
-          }
-        });
+  function downloadTeacherPDF() {
+    if (!submissionRecord) return;
 
-        const studentText = studentChoice ? `${studentChoice})` : 'Blank';
-        reportLinesA.push(`  Q${q.num}: Student = ${studentText} | Key = ${q.correct}) [${isCorrect ? '1/1' : '0/1'}]`);
-      });
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "pt", format: "letter" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 45;
+    const maxWidth = pageWidth - margin * 2;
+    let y = 50;
 
-      // Grade Part B
-      let scoreB = 0;
-      const reportLinesB = [];
-
-      partBItems.forEach(item => {
-        const selectEl = document.getElementById(item.id);
-        const studentVal = selectEl.value;
-        const isCorrect = studentVal === item.correct;
-        if (isCorrect) scoreB++;
-
-        const card = document.getElementById(`card-${item.id}`);
-        const badge = document.getElementById(`badge-${item.id}`);
-        badge.classList.remove('hidden');
-
-        if (isCorrect) {
-          card.classList.add('border-emerald-300', 'bg-emerald-50/40');
-          selectEl.classList.add('border-emerald-500', 'bg-emerald-50');
-          badge.classList.add('bg-emerald-100', 'text-emerald-800');
-          badge.textContent = '✓ 1/1';
-        } else {
-          card.classList.add('border-red-300', 'bg-red-50/30');
-          selectEl.classList.add('border-red-500', 'bg-red-50');
-          badge.classList.add('bg-red-100', 'text-red-800');
-          badge.textContent = `✗ 0/1 (Ans: ${item.correct})`;
-        }
-
-        reportLinesB.push(`  ${item.num}. ${item.organelle}: Student = ${studentVal || 'Blank'} | Key = ${item.correct} [${isCorrect ? '1/1' : '0/1'}]`);
-      });
-
-      // Grade Part C
-      let scoreC = 0;
-      const reportLinesC = [];
-      const feedbackGrid = document.getElementById('part-c-feedback-grid');
-      feedbackGrid.innerHTML = '';
-
-      diagramSelectMeta.forEach(meta => {
-        const selectEl = document.getElementById(meta.id);
-        const studentVal = selectEl.value;
-        const isCorrect = studentVal === meta.target;
-        if (isCorrect) scoreC++;
-
-        if (isCorrect) {
-          selectEl.classList.add('pill-correct');
-        } else {
-          selectEl.classList.add('pill-incorrect');
-        }
-
-        feedbackGrid.innerHTML += `
-          <div class="flex items-center justify-between p-2.5 rounded-lg border ${isCorrect ? 'border-emerald-200 bg-emerald-50/60' : 'border-red-200 bg-red-50/60'}">
-            <span class="font-medium text-slate-700">${meta.location}:</span>
-            <span class="font-bold ${isCorrect ? 'text-emerald-800' : 'text-red-800'}">
-              ${isCorrect ? `✓ ${studentVal}` : `✗ ${studentVal || 'Blank'} (Correct: ${meta.target})`}
-            </span>
-          </div>
-        `;
-
-        reportLinesC.push(`  ${meta.target} (${meta.location}): Student = ${studentVal || 'Blank'} [${isCorrect ? '1/1' : '0/1'}]`);
-      });
-
-      document.getElementById('part-c-feedback').classList.remove('hidden');
-
-      // Show Rubrics for Parts D & E and gather text responses
-      const reportLinesD = [];
-      partDQuestions.forEach(q => {
-        document.getElementById(`rubric-${q.id}`).classList.remove('hidden');
-        const ans = document.getElementById(q.id).value.trim() || '(No answer provided)';
-        reportLinesD.push(`  Q${q.num}. ${q.question}\n     Student Response: ${ans}`);
-      });
-
-      const reportLinesE = [];
-      partEQuestions.forEach(q => {
-        document.getElementById(`rubric-${q.id}`).classList.remove('hidden');
-        const ans = document.getElementById(q.id).value.trim() || '(No answer provided)';
-        reportLinesE.push(`  Q${q.num}. ${q.question}\n     Student Response: ${ans}`);
-      });
-
-      // Lock all form inputs
-      document.querySelectorAll('input, select, textarea').forEach(el => {
-        if (el.id !== 'submission-report-text') {
-          el.disabled = true;
-        }
-      });
-
-      // Hide submit section
-      document.getElementById('submit-section').classList.add('hidden');
-
-      // Update Score Displays
-      const autoSubtotal = scoreA + scoreB + scoreC;
-      const autoPct = Math.round((autoSubtotal / 23) * 100);
-
-      document.getElementById('auto-score-display').textContent = `${autoSubtotal} / 23`;
-      document.getElementById('auto-percent-display').textContent = `${autoPct}% (Auto-Graded Sections)`;
-      document.getElementById('score-part-a').textContent = `${scoreA} / 10`;
-      document.getElementById('score-part-b').textContent = `${scoreB} / 5`;
-      document.getElementById('score-part-c').textContent = `${scoreC} / 8`;
-
-      // Build Formatted Teacher Submission Report
-      const studentName = document.getElementById('student-name').value.trim();
-      const examDate = document.getElementById('exam-date').value;
-
-      const fullReport = [
-        '====================================================================',
-        'GRADE 8 SCIENCE UNIT 2 BIOLOGY - LIFE SYSTEMS: CELLS (EXAM REPORT)',
-        '====================================================================',
-        `Student Name : ${studentName}`,
-        `Date         : ${examDate}`,
-        `Auto-Graded  : ${autoSubtotal} / 23 (${autoPct}%) [Parts A, B, C]`,
-        `Written Work : Pending Teacher Review [Parts D & E = 16 marks]`,
-        `Total Exam   : 39 Marks`,
-        '--------------------------------------------------------------------',
-        `PART A – MULTIPLE CHOICE (${scoreA} / 10)`,
-        ...reportLinesA,
-        '--------------------------------------------------------------------',
-        `PART B – MATCHING (${scoreB} / 5)`,
-        ...reportLinesB,
-        '--------------------------------------------------------------------',
-        `PART C – DIAGRAM LABELING (${scoreC} / 8)`,
-        ...reportLinesC,
-        '--------------------------------------------------------------------',
-        'PART D – SHORT ANSWER (Pending Teacher Review / 10)',
-        ...reportLinesD,
-        '--------------------------------------------------------------------',
-        'PART E – APPLICATION QUESTIONS (Pending Teacher Review / 6)',
-        ...reportLinesE,
-        '===================================================================='
-      ].join('\n');
-
-      document.getElementById('submission-report-text').value = fullReport;
-
-      // Reveal Results Banner & scroll smoothly to top
-      const resultsBanner = document.getElementById('results-banner');
-      resultsBanner.classList.remove('hidden');
-      resultsBanner.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function copyReportToClipboard() {
-      const reportTextarea = document.getElementById('submission-report-text');
-      reportTextarea.select();
-      reportTextarea.setSelectionRange(0, 99999);
-
-      try {
-        document.execCommand('copy');
-        const confirmation = document.getElementById('copy-confirmation');
-        confirmation.classList.remove('hidden');
-        setTimeout(() => {
-          confirmation.classList.add('hidden');
-        }, 5000);
-      } catch (err) {
-        console.error('Copy failed', err);
+    function checkPageBreak(needed = 30) {
+      if (y + needed > pageHeight - 45) {
+        doc.addPage();
+        y = 50;
       }
     }
-  </script>
+
+    function addSectionHeader(title) {
+      checkPageBreak(36);
+      y += 8;
+      doc.setFillColor(239, 246, 255);
+      doc.rect(margin, y - 14, maxWidth, 22, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.setTextColor(30, 58, 138);
+      doc.text(title, margin + 6, y + 1);
+      doc.setTextColor(30, 41, 59);
+      y += 20;
+    }
+
+    // Document Title
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.setTextColor(30, 58, 138);
+    doc.text("Grade 8 Science Unit 2: Cells — Teacher Review Report", margin, y);
+    y += 22;
+
+    // Student Metadata & Score Summary Box
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.setTextColor(30, 41, 59);
+    doc.text(`Student Name: ${submissionRecord.name}`, margin, y);
+    doc.text(`Date: ${submissionRecord.date}`, pageWidth - margin - 140, y);
+    y += 18;
+
+    doc.setFont("helvetica", "bold");
+    doc.text(
+      `Auto-Graded Score (Parts A–C): ${submissionRecord.totalAuto} / 23   (Part A: ${submissionRecord.scoreA}/10 | Part B: ${submissionRecord.scoreB}/5 | Part C: ${submissionRecord.scoreC}/8)`,
+      margin,
+      y
+    );
+    y += 14;
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139);
+    doc.text("Parts D & E (16 marks) require teacher grading below. Total Test Score: _____ / 39", margin, y);
+    y += 16;
+
+    // PART A
+    addSectionHeader(`Part A – Multiple Choice (${submissionRecord.scoreA} / 10)`);
+    doc.setFontSize(10);
+    submissionRecord.partAResults.forEach(item => {
+      checkPageBreak(28);
+      doc.setFont("helvetica", "bold");
+      doc.text(item.question, margin, y);
+      y += 13;
+
+      doc.setFont("helvetica", "normal");
+      const statusText = item.isCorrect
+        ? `[CORRECT] Student: ${item.studentAnswer}`
+        : `[INCORRECT] Student: ${item.studentAnswer}   |   Key: ${item.correctAnswer}`;
+      doc.setTextColor(item.isCorrect ? 22 : 185, item.isCorrect ? 101 : 28, item.isCorrect ? 52 : 28);
+      const wrapped = doc.splitTextToSize(statusText, maxWidth - 10);
+      doc.text(wrapped, margin + 10, y);
+      doc.setTextColor(30, 41, 59);
+      y += wrapped.length * 13 + 4;
+    });
+
+    // PART B
+    addSectionHeader(`Part B – Matching (${submissionRecord.scoreB} / 5)`);
+    doc.setFontSize(10);
+    submissionRecord.partBResults.forEach(item => {
+      checkPageBreak(18);
+      doc.setFont("helvetica", "bold");
+      doc.text(`${item.label}: `, margin, y);
+      doc.setFont("helvetica", "normal");
+      const statusText = item.isCorrect
+        ? `Student: ${item.studentAnswer} [CORRECT]`
+        : `Student: ${item.studentAnswer} [INCORRECT — Key: ${item.correctAnswer}]`;
+      doc.setTextColor(item.isCorrect ? 22 : 185, item.isCorrect ? 101 : 28, item.isCorrect ? 52 : 28);
+      doc.text(statusText, margin + 120, y);
+      doc.setTextColor(30, 41, 59);
+      y += 15;
+    });
+
+    // PART C
+    addSectionHeader(`Part C – Plant Cell Diagram Labeling (${submissionRecord.scoreC} / 8)`);
+    doc.setFontSize(10);
+    submissionRecord.partCResults.forEach(item => {
+      if (!item.isGraded && (item.studentAnswer === "(Blank)" || item.studentAnswer === "— Unused —")) {
+        return; // Keep report clean by only showing the 8 graded items plus any extra slots the student filled in
+      }
+      checkPageBreak(18);
+      doc.setFont("helvetica", "bold");
+      doc.text(`${item.position}:`, margin, y);
+      doc.setFont("helvetica", "normal");
+      if (item.isGraded) {
+        const statusText = item.isCorrect
+          ? `${item.studentAnswer} [CORRECT]`
+          : `${item.studentAnswer} [INCORRECT — Expected: ${item.expected}]`;
+        doc.setTextColor(item.isCorrect ? 22 : 185, item.isCorrect ? 101 : 28, item.isCorrect ? 52 : 28);
+        doc.text(statusText, margin + 185, y);
+      } else {
+        doc.setTextColor(100, 116, 139);
+        doc.text(`${item.studentAnswer} (Extra ungraded slot)`, margin + 185, y);
+      }
+      doc.setTextColor(30, 41, 59);
+      y += 15;
+    });
+
+    // PART D
+    addSectionHeader("Part D – Short Answer (Teacher Grading: _____ / 10)");
+    doc.setFontSize(10);
+    submissionRecord.partDResults.forEach(item => {
+      checkPageBreak(45);
+      doc.setFont("helvetica", "bold");
+      const qLines = doc.splitTextToSize(item.q, maxWidth);
+      doc.text(qLines, margin, y);
+      y += qLines.length * 13 + 2;
+
+      doc.setFont("helvetica", "normal");
+      const aLines = doc.splitTextToSize(`Student Answer: ${item.ans}`, maxWidth - 10);
+      doc.text(aLines, margin + 10, y);
+      y += aLines.length * 13 + 10;
+    });
+
+    // PART E
+    addSectionHeader("Part E – Application Questions (Teacher Grading: _____ / 6)");
+    doc.setFontSize(10);
+    submissionRecord.partEResults.forEach(item => {
+      checkPageBreak(45);
+      doc.setFont("helvetica", "bold");
+      const qLines = doc.splitTextToSize(item.q, maxWidth);
+      doc.text(qLines, margin, y);
+      y += qLines.length * 13 + 2;
+
+      doc.setFont("helvetica", "normal");
+      const aLines = doc.splitTextToSize(`Student Answer: ${item.ans}`, maxWidth - 10);
+      doc.text(aLines, margin + 10, y);
+      y += aLines.length * 13 + 10;
+    });
+
+    const safeFileName = submissionRecord.name.replace(/[^a-z0-9]/gi, "_");
+    doc.save(`Grade8_Cells_Test_${safeFileName}.pdf`);
+  }
+</script>
+
 </body>
 </html>
